@@ -3,7 +3,7 @@
   "use strict";
 
   var KEY = "ma_v1";
-  var store = { names: null, customVote: [], customRace: [], mode: "fight", opponent: "ai", render3d: true, sel: { p1: null, p2: null } };
+  var store = { names: null, customVote: [], customRace: [], mode: "shoot", opponent: "ai", render3d: true, sel: { p1: null, p2: null } };
 
   function load() {
     try {
@@ -32,13 +32,14 @@
   }
 
   var $ = function (id) { return document.getElementById(id); };
-  var screens = ["start", "select", "fight", "fight-result", "custom", "vote", "race", "vote-result", "race-result"];
+  var screens = ["start", "select", "fight", "fight-result", "custom", "vote", "race", "vote-result", "race-result", "shooter-select", "shooter"];
   var current = "start";
 
   function go(name) {
     if (current === "fight" && name !== "fight") {
       if (window.Fight) window.Fight.stop();
       if (window.Fight3D) window.Fight3D.stop();
+      if (window.Shooter) window.Shooter.stop();
     }
     screens.forEach(function (s) {
       var elx = $("screen-" + s);
@@ -67,10 +68,11 @@
     save();
     var tabs = document.querySelectorAll("#mode-tabs .tab");
     for (var i = 0; i < tabs.length; i++) tabs[i].classList.toggle("active", tabs[i].getAttribute("data-mode") === mode);
-    $("names-panel").classList.toggle("hidden", mode === "fight");
-    $("custom-panel").classList.toggle("hidden", mode === "fight");
+    $("names-panel").classList.toggle("hidden", mode === "fight" || mode === "shoot");
+    $("custom-panel").classList.toggle("hidden", mode === "fight" || mode === "shoot");
     $("fight-intro").classList.toggle("hidden", mode !== "fight");
-    $("start-note").textContent = mode === "fight" ? "معركة · اختار المقاتلين"
+    $("shoot-intro").classList.toggle("hidden", mode !== "shoot");
+    $("start-note").textContent = mode === "shoot" ? "شوتر · اختار البطل" : mode === "fight" ? "معركة · اختار المقاتلين"
       : mode === "vote" ? "مين الأكتر احتمالاً · " + toAr(votePool().length) + " سؤال"
       : "سباق · " + toAr(3) + " أسئلة لكل واحد";
     $("start-btn").textContent = mode === "fight" ? "يلا نبدأ" : "يلا نبدأ";
@@ -465,6 +467,38 @@
     for (var i = 0; i < btns.length; i++) btns[i].classList.toggle("active", btns[i].getAttribute("data-render") === kind);
   }
 
+  /* ---------- الشوتر ---------- */
+  var heroIdx = null;
+
+  function renderHeroGrid() {
+    var grid = $("hero-grid");
+    if (!grid) return;
+    grid.innerHTML = "";
+    window.FIGHTERS.forEach(function (f, i) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "fighter-card" + (heroIdx === i ? " picked" : "");
+      b.style.setProperty("--c", f.color);
+      b.innerHTML = '<div class="fc-top"><span class="fc-dot"></span><span class="fc-name"></span></div>' +
+        '<div class="fc-tag"></div>' +
+        statRow("قوة", f.power) + statRow("سرعة", f.speed) + statRow("دفاع", f.defense) +
+        '<div class="fc-special">★ <span class="fc-spec"></span></div>';
+      b.querySelector(".fc-name").textContent = f.name;
+      b.querySelector(".fc-tag").textContent = f.tagline;
+      b.querySelector(".fc-spec").textContent = f.special;
+      b.addEventListener("click", function () { heroIdx = i; renderHeroGrid(); });
+      grid.appendChild(b);
+    });
+    $("hero-start").disabled = heroIdx === null;
+    $("hero-note").textContent = heroIdx === null ? "دوس على صاحب تختاره" : ("البطل: " + window.FIGHTERS[heroIdx].name + " · صحة " + toAr(60 + window.FIGHTERS[heroIdx].defense * 6) + " · ضرر " + (3 + window.FIGHTERS[heroIdx].power * 0.9).toFixed(1));
+  }
+
+  function startShooter() {
+    if (heroIdx === null) return;
+    go("shooter");
+    window.Shooter.start({ hero: window.FIGHTERS[heroIdx], onExit: function () { go("start"); } });
+  }
+
   /* ---------- التشغيل ---------- */
   function init() {
     load();
@@ -481,7 +515,8 @@
     $("add-name").addEventListener("click", addName);
     $("new-name").addEventListener("keydown", function (e) { if (e.key === "Enter") addName(); });
     $("start-btn").addEventListener("click", function () {
-      if (store.mode === "fight") { renderFighterGrid(); go("select"); }
+      if (store.mode === "shoot") { renderHeroGrid(); go("shooter-select"); }
+      else if (store.mode === "fight") { renderFighterGrid(); go("select"); }
       else if (store.mode === "vote") startVote();
       else startRace();
     });
@@ -500,6 +535,8 @@
     }
     setRender(store.render3d ? "3d" : "2d");
 
+    $("hero-start").addEventListener("click", startShooter);
+    $("sh-again").addEventListener("click", startShooter);
     $("fight-start").addEventListener("click", startFight);
     $("fight-rematch").addEventListener("click", startFight);
     $("fight-change").addEventListener("click", function () { renderFighterGrid(); go("select"); });
@@ -523,6 +560,7 @@
       if (document.hidden) {
         if (window.Fight) window.Fight.stop();
         if (window.Fight3D) window.Fight3D.stop();
+        if (window.Shooter) window.Shooter.stop();
       }
     });
 

@@ -12,7 +12,7 @@
 <link rel="manifest" href="manifest.webmanifest" />
 <link rel="apple-touch-icon" href="icon-192.png" />
 <link rel="icon" href="icon-192.png" />
-<link rel="stylesheet" href="styles.css?v=7" />
+<link rel="stylesheet" href="styles.css?v=8" />
 </head>
 <body>
 <div id="app">
@@ -26,10 +26,20 @@
     </header>
 
     <nav class="tabs" id="mode-tabs">
-      <button class="tab active" data-mode="fight">معركة</button>
+      <button class="tab active" data-mode="shoot">شوتر</button>
+      <button class="tab" data-mode="fight">معركة</button>
       <button class="tab" data-mode="vote">مين الأكتر</button>
       <button class="tab" data-mode="race">سباق</button>
     </nav>
+
+    <div class="panel" id="shoot-intro">
+      <p class="lead">اختار بطل من التسعة، واقف قدام موجات من الأعداء في ساحة توب داون. عصاية شمال للحركة، وعصاية يمين للتصويب والضرب.</p>
+      <ul class="bullets">
+        <li>اسحب في نص الشاشة اليمين وأنت بتضرب أوتوماتيك</li>
+        <li>دوسة واحدة على اليمين بتضرب ناحية النقطة دي</li>
+        <li>كل موجة أصعب: أعداء أسرع وأقوى، وفيهم اللي بيرد الضرب</li>
+      </ul>
+    </div>
 
     <div class="panel" id="fight-intro">
       <p class="lead">اختار صاحبين من التسعة، وكل واحد له قوة وسرعة ودفاع وضربة خاصة. أحسن من ٣ جولات.</p>
@@ -64,6 +74,43 @@
     <div class="startbar">
       <button id="start-btn" class="btn primary wide">يلا نبدأ</button>
       <p id="start-note" class="note">معركة · اختار المقاتلين</p>
+    </div>
+  </section>
+
+  <!-- ===== اختيار البطل (شوتر) ===== -->
+  <section id="screen-shooter-select" class="screen">
+    <header class="topbar">
+      <button class="icon-btn" data-go="start">→</button>
+      <h2>اختار البطل</h2>
+      <span></span>
+    </header>
+    <p class="note pad">القوة = الضرر · السرعة = الحركة · الدفاع = الصحة</p>
+    <div id="hero-grid" class="fighter-grid"></div>
+    <div class="startbar">
+      <button id="hero-start" class="btn primary wide" disabled>ابدأ الشوتر</button>
+      <p id="hero-note" class="note">دوس على صاحب تختاره</p>
+    </div>
+  </section>
+
+  <!-- ===== اللعب (شوتر) ===== -->
+  <section id="screen-shooter" class="screen shooter-screen">
+    <div class="shoot-hud">
+      <span id="sh-wave" class="sh-chip">الموجة ١</span>
+      <div class="sh-hp"><i id="sh-hp"></i></div>
+      <span id="sh-score" class="sh-chip">النقط: ٠</span>
+      <span id="sh-best" class="sh-chip">أحسن: ٠</span>
+    </div>
+    <div class="shoot-wrap">
+      <canvas id="shootcanvas" width="400" height="560"></canvas>
+      <div id="sh-banner" class="banner"></div>
+      <div id="sh-over" class="sh-over hidden">
+        <h2>خلصت اللعبة</h2>
+        <p id="sh-over-wave" class="sh-line"></p>
+        <p id="sh-over-score" class="sh-line"></p>
+        <p id="sh-over-best" class="sh-line dim"></p>
+        <button id="sh-again" class="btn primary wide">العب تاني</button>
+        <button class="btn ghost wide" data-go="start">الرئيسية</button>
+      </div>
     </div>
   </section>
 
@@ -236,10 +283,11 @@ window.addEventListener("error", function (e) {
   d.textContent = (d.textContent ? d.textContent + " | " : "") + (e.message || "error");
 });
 </script>
-<script src="data.js?v=7"></script>
-<script src="fight.js?v=7"></script>
+<script src="data.js?v=8"></script>
+<script src="fight.js?v=8"></script>
 <script src="three.min.js"></script>
-<script src="fight3d.js?v=7"></script>
-<script src="app.js?v=7"></script>
+<script src="fight3d.js?v=8"></script>
+<script src="shooter.js?v=8"></script>
+<script src="app.js?v=8"></script>
 </body>
 </html>

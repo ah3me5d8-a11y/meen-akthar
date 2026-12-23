@@ -3,7 +3,7 @@
   "use strict";
 
   var W = 400, H = 420, GROUND = 388, GRAV = 0.34;
-  var S = 0.36; // مقياس التحويل من إحداثيات اللعبة لوحدات المشهد
+  var S = 0.40; // مقياس التحويل من إحداثيات اللعبة لوحدات المشهد
 
   var ATTACKS = {
     punch:   { dur: 18, from: 4,  to: 9,  dmg: 6,  stun: 11, kb: 1.7, reach: 34, shake: 2 },
@@ -284,8 +284,8 @@
     scene.fog = new T.Fog(0x0b0f14, 190, 420);
 
     camera = new T.PerspectiveCamera(46, 1, 1, 900);
-    camera.position.set(0, 40, 205);
-    camera.lookAt(0, 24, 0);
+    camera.position.set(0, 34, 115);
+    camera.lookAt(0, 22, 0);
 
     // إضاءة: واحدة اتجاهية + محيط خفيف
     var dir = new T.DirectionalLight(0xffffff, 0.95);
@@ -425,11 +425,14 @@
     poseFighter(state.p2, meshes.p2);
 
     var mid = ((state.p1.x + state.p2.x) / 2 - W / 2) * S;
+    var gap = Math.abs(state.p1.x - state.p2.x) * S;
     var shakeX = state.shake > 0.2 ? (Math.random() - 0.5) * state.shake * 0.8 : 0;
     var shakeY = state.shake > 0.2 ? (Math.random() - 0.5) * state.shake * 0.8 : 0;
-    camera.position.x += (mid * 0.45 + shakeX - camera.position.x) * 0.08;
-    camera.position.y = 40 + shakeY;
-    camera.lookAt(camera.position.x * 0.6, 24, 0);
+    var targetZ = 112 + gap * 0.95;
+    camera.position.x += (mid * 0.55 + shakeX - camera.position.x) * 0.08;
+    camera.position.y = 34 + shakeY;
+    camera.position.z += (targetZ - camera.position.z) * 0.06;
+    camera.lookAt(camera.position.x * 0.7, 21, 0);
 
     renderer.render(scene, camera);
   }

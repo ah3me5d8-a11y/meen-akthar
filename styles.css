@@ -218,7 +218,7 @@ input[type=text]:focus,select:focus{border-color:#3a5a78;}
 .sh-hp{flex:1;height:12px;background:#0a1017;border:1px solid #24313f;border-radius:6px;overflow:hidden;}
 .sh-hp i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#ff5d5d,#ffc857,#37d67a);transition:width .15s linear;}
 .shoot-wrap{position:relative;flex:1 1 auto;min-height:0;display:flex;align-items:center;justify-content:center;}
-#shootcanvas{width:100%;height:auto;max-height:100%;aspect-ratio:400 / 560;display:block;border-radius:14px;background:#0b1219;touch-action:none;}
+#shootcanvas{width:100%;height:auto;max-height:100%;aspect-ratio:400 / 720;display:block;border-radius:14px;background:#0b1219;touch-action:none;}
 .sh-over{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:rgba(8,12,18,0.88);border-radius:14px;padding:20px;text-align:center;}
 .sh-over h2{font-size:24px;margin:0 0 6px;}
 .sh-line{margin:2px 0;font-size:15px;color:#eaf1f8;}

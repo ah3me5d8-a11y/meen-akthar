@@ -1,5 +1,5 @@
-const CACHE = "ma-fight-v8";
-const FILES = ["./", "index.html", "styles.css?v=8", "data.js?v=8", "fight.js?v=8", "app.js?v=8", "shooter.js?v=8", "three.min.js", "fight3d.js?v=8", "manifest.webmanifest", "icon-192.png", "icon-512.png"];
+const CACHE = "ma-fight-v9";
+const FILES = ["./", "index.html", "styles.css?v=9", "data.js?v=9", "fight.js?v=9", "app.js?v=9", "shooter.js?v=9", "three.min.js", "fight3d.js?v=9", "manifest.webmanifest", "icon-192.png", "icon-512.png"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));

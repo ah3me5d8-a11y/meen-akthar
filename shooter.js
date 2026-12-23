@@ -2,18 +2,18 @@
 (function () {
   "use strict";
 
-  var W = 400, H = 560;
+  var W = 400, H = 720;
   var canvas = null, ctx = null, rafId = 0, running = false, lastTs = 0;
   var audio = null, hero = null, onExit = null;
   var S = null;
 
   var COVER = [
-    { x: 60, y: 120, w: 70, h: 26 },
-    { x: 270, y: 120, w: 70, h: 26 },
-    { x: 170, y: 230, w: 60, h: 26 },
-    { x: 40, y: 330, w: 60, h: 26 },
-    { x: 300, y: 330, w: 60, h: 26 },
-    { x: 150, y: 440, w: 100, h: 26 }
+    { x: 48, y: 150, w: 80, h: 26 },
+    { x: 272, y: 150, w: 80, h: 26 },
+    { x: 165, y: 285, w: 70, h: 26 },
+    { x: 36, y: 415, w: 74, h: 26 },
+    { x: 290, y: 415, w: 74, h: 26 },
+    { x: 150, y: 545, w: 100, h: 26 }
   ];
 
   /* ---------- صوت ---------- */
@@ -89,7 +89,7 @@
     S = {
       t: 0, wave: 0, score: 0, over: false, paused: false, pauseT: 0,
       player: {
-        x: W / 2, y: H - 110, r: 11,
+        x: W / 2, y: H - 70, r: 11,
         hp: 60 + h.defense * 6, maxhp: 60 + h.defense * 6,
         speed: 1.7 + h.speed * 0.16,
         dmg: 3 + h.power * 0.9,
@@ -120,11 +120,15 @@
 
   function spawnEnemy(kind) {
     var edge = Math.floor(Math.random() * 4);
-    var x, y;
-    if (edge === 0) { x = rnd(30, W - 30); y = 26; }
-    else if (edge === 1) { x = rnd(30, W - 30); y = H - 26; }
-    else if (edge === 2) { x = 24; y = rnd(80, H - 60); }
-    else { x = W - 24; y = rnd(80, H - 60); }
+    var x, y, guard = 0;
+    do {
+      edge = Math.floor(Math.random() * 4);
+      if (edge === 0) { x = rnd(30, W - 30); y = 26; }
+      else if (edge === 1) { x = rnd(30, W - 30); y = H - 26; }
+      else if (edge === 2) { x = 24; y = rnd(80, H - 60); }
+      else { x = W - 24; y = rnd(80, H - 60); }
+      guard++;
+    } while (Math.hypot(x - S.player.x, y - S.player.y) < 150 && guard < 12);
     var hp = (kind === "shooter" ? 26 : 16) * (1 + (S.wave - 1) * 0.16);
     S.enemies.push({
       x: x, y: y, r: kind === "shooter" ? 11 : 10, kind: kind,
@@ -299,7 +303,7 @@
 
       // تلامس
       if (dist(en, p) < en.r + p.r) {
-        hurt(7 * (1 + (S.wave - 1) * 0.08) * dt * 0.9);
+        hurt(0.11 * (1 + (S.wave - 1) * 0.08) * dt);
         var push = Math.atan2(en.y - p.y, en.x - p.x);
         en.x += Math.cos(push) * 1.2 * dt;
         en.y += Math.sin(push) * 1.2 * dt;

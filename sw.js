@@ -1,4 +1,4 @@
-const CACHE = "ma-fight-v1";
+const CACHE = "ma-fight-v2";
 const FILES = ["./", "index.html", "styles.css", "data.js", "fight.js", "app.js", "manifest.webmanifest", "icon-192.png", "icon-512.png"];
 
 self.addEventListener("install", (e) => {

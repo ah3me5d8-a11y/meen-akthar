@@ -2,7 +2,7 @@
 (function () {
   "use strict";
 
-  var W = 480, H = 270, GROUND = 238, GRAV = 0.34;
+  var W = 400, H = 330, GROUND = 298, GRAV = 0.34;
 
   var ATTACKS = {
     punch:   { dur: 18, from: 4,  to: 9,  dmg: 6,  stun: 11, kb: 1.7, reach: 34, shake: 2 },
@@ -283,8 +283,8 @@
     s.round++;
     s.timer = 60;
     s.hits = 0;
-    resetFighter(s.p1, 150, 1);
-    resetFighter(s.p2, W - 150, -1);
+    resetFighter(s.p1, 120, 1);
+    resetFighter(s.p2, W - 120, -1);
     s.phase = "fight";
     banner("الجولة " + toAr(s.round));
     sfx("round");
@@ -430,11 +430,11 @@
 
     // قمر
     ctx.fillStyle = "rgba(255,255,255,0.07)";
-    ctx.beginPath(); ctx.arc(392, 52, 26, 0, 6.2832); ctx.fill();
+    ctx.beginPath(); ctx.arc(320, 58, 26, 0, 6.2832); ctx.fill();
 
     // عمارات
     ctx.fillStyle = "rgba(255,255,255,0.045)";
-    var buildings = [[10, 120, 44], [64, 96, 38], [112, 134, 52], [176, 108, 40], [228, 128, 46], [286, 100, 38], [336, 126, 44], [392, 112, 40], [440, 132, 34]];
+    var buildings = [[6, 120, 44], [58, 96, 38], [104, 134, 52], [164, 108, 40], [212, 128, 46], [266, 100, 38], [312, 126, 44], [364, 112, 36]];
     for (var i = 0; i < buildings.length; i++) {
       var b = buildings[i];
       ctx.fillRect(b[0], GROUND - b[1], b[2], b[1]);
@@ -587,8 +587,8 @@
       document.getElementById("p1-name").textContent = options.p1.name;
       document.getElementById("p2-name").textContent = options.p2.name;
 
-      var p1 = makeFighter(options.p1, 150, 1, 1);
-      var p2 = makeFighter(options.p2, W - 150, -1, 2);
+      var p1 = makeFighter(options.p1, 120, 1, 1);
+      var p2 = makeFighter(options.p2, W - 120, -1, 2);
       p1.input = newInput(); p2.input = newInput();
       state = { p1: p1, p2: p2, mode: options.mode, round: 1, timer: 60, phase: "intro", introT: 70, shake: 0, hitStop: 0, bannerT: 0, hits: 0, roundEndT: 0, t: 0 };
 

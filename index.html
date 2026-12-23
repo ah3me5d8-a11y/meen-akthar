@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>مين الأكتر احتمالاً؟ — معركة الصحاب</title>
+<meta name="description" content="لعبة قعدة مصرية: معركة بين الصحاب، مين الأكتر احتمالاً، وسباق أسئلة" />
+<meta name="theme-color" content="#0b0f14" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="معركة الصحاب" />
+<link rel="manifest" href="manifest.webmanifest" />
+<link rel="apple-touch-icon" href="icon-192.png" />
+<link rel="icon" href="icon-192.png" />
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+<div id="app">
+
+  <!-- ===== البداية ===== -->
+  <section id="screen-start" class="screen active">
+    <header class="brand">
+      <div class="logo">🥊</div>
+      <h1>معركة الصحاب</h1>
+      <p class="sub">مين الأكتر احتمالاً؟ · لعبة القعدة</p>
+    </header>
+
+    <nav class="tabs" id="mode-tabs">
+      <button class="tab active" data-mode="fight">معركة</button>
+      <button class="tab" data-mode="vote">مين الأكتر</button>
+      <button class="tab" data-mode="race">سباق</button>
+    </nav>
+
+    <div class="panel" id="fight-intro">
+      <p class="lead">اختار صاحبين من التسعة، وكل واحد له قوة وسرعة ودفاع وضربة خاصة. أحسن من ٣ جولات.</p>
+      <ul class="bullets">
+        <li>اضرب، شوت، اقفز، واعمل بلوك</li>
+        <li>النجمة ★ بتتشرج بالضرب، ولما تتملي ابعت الضربة الخاصة</li>
+        <li>ضد الكمبيوتر أو اتنين على نفس الموبايل</li>
+      </ul>
+    </div>
+
+    <div class="panel" id="names-panel">
+      <div class="panel-head">
+        <h2>الأسماء</h2>
+        <span class="hint">دوس على الاسم تعدّله</span>
+      </div>
+      <div id="chips" class="chips"></div>
+      <div class="add-row">
+        <input id="new-name" type="text" placeholder="اكتب اسم جديد..." maxlength="16" autocomplete="off" />
+        <button id="add-name" class="btn small">إضافة</button>
+      </div>
+    </div>
+
+    <div class="panel" id="custom-panel">
+      <button id="open-custom" class="btn ghost wide">✍️ أسئلتي (لعب مفتوح)</button>
+      <p id="custom-count" class="note">مفيش أسئلة من عندك لسه</p>
+    </div>
+
+    <div class="startbar">
+      <button id="start-btn" class="btn primary wide">يلا نبدأ</button>
+      <p id="start-note" class="note">معركة · اختار المقاتلين</p>
+    </div>
+  </section>
+
+  <!-- ===== اختيار المقاتلين ===== -->
+  <section id="screen-select" class="screen">
+    <header class="topbar">
+      <button class="icon-btn" data-go="start">→</button>
+      <h2>اختار المقاتلين</h2>
+      <span></span>
+    </header>
+
+    <div class="slots">
+      <button class="slot active" id="slot-p1" data-slot="p1">
+        <span class="slot-label">لاعب ١</span>
+        <span class="slot-name" id="slot-p1-name">—</span>
+      </button>
+      <span class="vs">VS</span>
+      <button class="slot" id="slot-p2" data-slot="p2">
+        <span class="slot-label">لاعب ٢</span>
+        <span class="slot-name" id="slot-p2-name">—</span>
+      </button>
+    </div>
+
+    <div id="fighter-grid" class="fighter-grid"></div>
+
+    <div class="opponent-row">
+      <button class="pill active" data-opp="ai">ضد الكمبيوتر</button>
+      <button class="pill" data-opp="two">لاعبين على نفس الجهاز</button>
+    </div>
+
+    <div class="startbar">
+      <button id="fight-start" class="btn primary wide" disabled>ابدأ المعركة</button>
+      <p id="select-note" class="note">دوس على صاحب تحطه في الخانة المعلّمة</p>
+    </div>
+  </section>
+
+  <!-- ===== المعركة ===== -->
+  <section id="screen-fight" class="screen fight-screen">
+    <div class="hud">
+      <div class="hud-side">
+        <span class="fighter-name" id="p1-name">—</span>
+        <div class="hpbar"><i id="p1-hp"></i></div>
+        <div class="meter"><b id="p1-meter"></b></div>
+      </div>
+      <div class="hud-mid">
+        <span class="timer" id="fight-timer">٦٠</span>
+        <div id="round-pips" class="pips"></div>
+      </div>
+      <div class="hud-side right">
+        <span class="fighter-name" id="p2-name">—</span>
+        <div class="hpbar"><i id="p2-hp"></i></div>
+        <div class="meter"><b id="p2-meter"></b></div>
+      </div>
+    </div>
+
+    <div class="pads hidden" id="pads-p2"></div>
+    <div class="arena">
+      <canvas id="arena" width="480" height="270"></canvas>
+      <div id="fight-banner" class="banner"></div>
+    </div>
+    <div class="pads" id="pads-p1"></div>
+  </section>
+
+  <!-- ===== نتيجة المعركة ===== -->
+  <section id="screen-fight-result" class="screen">
+    <header class="brand small">
+      <div class="logo">🏆</div>
+      <h1 id="fight-result-title">ك.أو!</h1>
+      <p class="sub" id="fight-result-line"></p>
+    </header>
+    <div id="fight-result-card" class="winner-card"></div>
+    <div class="actions">
+      <button id="fight-rematch" class="btn primary wide">ريماتش</button>
+      <button id="fight-change" class="btn ghost wide">غيّر المقاتلين</button>
+      <button class="btn ghost wide" data-go="start">الرئيسية</button>
+    </div>
+  </section>
+
+  <!-- ===== أسئلتي ===== -->
+  <section id="screen-custom" class="screen">
+    <header class="topbar">
+      <button class="icon-btn" data-go="start">→</button>
+      <h2>أسئلتي</h2>
+      <span class="counter" id="custom-mode-label"></span>
+    </header>
+    <p class="note pad">الأسئلة اللي بتكتبها هنا بتتحفظ على الموبايل بس، وتنفع في اللعبة الجاية كمان.</p>
+    <div id="custom-list" class="custom-list"></div>
+    <div class="panel">
+      <label class="field-label" for="cq-text">السؤال</label>
+      <input id="cq-text" type="text" placeholder="مثال: مين اللي هيقعد يفتح الموبايل أول واحد؟" autocomplete="off" />
+      <div id="race-extra" class="race-extra hidden">
+        <label class="field-label">الأربع اختيارات</label>
+        <input class="cq-opt" type="text" placeholder="اختيار ١" autocomplete="off" />
+        <input class="cq-opt" type="text" placeholder="اختيار ٢" autocomplete="off" />
+        <input class="cq-opt" type="text" placeholder="اختيار ٣" autocomplete="off" />
+        <input class="cq-opt" type="text" placeholder="اختيار ٤" autocomplete="off" />
+        <label class="field-label" for="cq-correct">الإجابة الصح</label>
+        <select id="cq-correct">
+          <option value="0">اختيار ١</option>
+          <option value="1">اختيار ٢</option>
+          <option value="2">اختيار ٣</option>
+          <option value="3">اختيار ٤</option>
+        </select>
+      </div>
+      <button id="cq-add" class="btn primary wide">إضافة السؤال</button>
+      <p id="cq-msg" class="note"></p>
+    </div>
+    <button class="btn ghost wide" data-go="start">خلصت، رجعني</button>
+  </section>
+
+  <!-- ===== التصويت ===== -->
+  <section id="screen-vote" class="screen">
+    <header class="gamebar">
+      <button id="vote-back" class="icon-btn" aria-label="رجوع">↩︎</button>
+      <div class="progress-wrap"><div id="vote-progress" class="progress"></div></div>
+      <span id="vote-counter" class="counter">سؤال ١ من ٤٠</span>
+    </header>
+    <h2 id="vote-q" class="question"></h2>
+    <div id="vote-options" class="options"></div>
+    <p class="note pad">دوس على الاسم اللي ينفع أكتر</p>
+  </section>
+
+  <!-- ===== السباق ===== -->
+  <section id="screen-race" class="screen">
+    <header class="gamebar">
+      <span id="race-turn" class="turn">دور</span>
+      <span id="race-score" class="counter">٠ نقطة</span>
+    </header>
+    <div class="timer-wrap"><div id="race-timer" class="timer"></div></div>
+    <h2 id="race-q" class="question"></h2>
+    <div id="race-options" class="options race"></div>
+    <div id="race-feedback" class="feedback hidden"></div>
+  </section>
+
+  <!-- ===== نتيجة التصويت ===== -->
+  <section id="screen-vote-result" class="screen">
+    <header class="brand small">
+      <div class="logo">👑</div>
+      <h1>ملك الموقف</h1>
+      <p id="vote-champion" class="sub"></p>
+    </header>
+    <div id="vote-rank" class="rank-list"></div>
+    <p id="vote-highlight" class="highlight"></p>
+    <div class="actions">
+      <button id="vote-again" class="btn primary wide">نلعب تاني</button>
+      <button class="btn ghost wide" data-go="start">الرئيسية</button>
+    </div>
+  </section>
+
+  <!-- ===== نتيجة السباق ===== -->
+  <section id="screen-race-result" class="screen">
+    <header class="brand small">
+      <div class="logo">🏆</div>
+      <h1>نتيجة السباق</h1>
+      <p id="race-champion" class="sub"></p>
+    </header>
+    <div id="race-rank" class="rank-list"></div>
+    <div class="actions">
+      <button id="race-again" class="btn primary wide">نلعب تاني</button>
+      <button class="btn ghost wide" data-go="start">الرئيسية</button>
+    </div>
+  </section>
+
+</div>
+<script>
+window.addEventListener("error", function (e) {
+  var d = document.getElementById("errbox");
+  if (!d) { d = document.createElement("div"); d.id = "errbox"; d.style.cssText = "position:fixed;bottom:0;left:0;right:0;background:#7a1020;color:#fff;font:11px monospace;padding:4px;z-index:9999;white-space:pre-wrap"; document.body.appendChild(d); }
+  d.textContent = (d.textContent ? d.textContent + " | " : "") + (e.message || "error");
+});
+</script>
+<script src="data.js"></script>
+<script src="fight.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

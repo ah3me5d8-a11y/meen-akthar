@@ -242,18 +242,19 @@
     // يدافع لو الخصم بيهجم وجنبه
     if (foe.attack && dist < 70 && Math.random() < 0.09 * dt) { me.aiBlock = 14 + Math.random() * 10; inp.block = true; return; }
 
-    if (dist > 96) {
+    if (dist > 54) {
       if (toward > 0) inp.right = true; else inp.left = true;
       if (Math.random() < 0.004 * dt) inp.pJump = true;
-    } else if (dist > 58) {
-      if (Math.random() < 0.5) { if (toward > 0) inp.right = true; else inp.left = true; }
+    } else if (dist > 44) {
       if (me.aiT <= 0) {
-        me.aiT = 16 + Math.random() * 26;
-        if (Math.random() < 0.5) inp.pKick = true; else inp.pPunch = true;
+        me.aiT = 14 + Math.random() * 18;
+        if (Math.random() < 0.6) inp.pKick = true;
+      } else {
+        if (toward > 0) inp.right = true; else inp.left = true;
       }
     } else {
       if (me.aiT <= 0) {
-        me.aiT = 12 + Math.random() * 22;
+        me.aiT = 12 + Math.random() * 20;
         var r = Math.random();
         if (me.meter >= 100 && r < 0.5) inp.pSpecial = true;
         else if (r < 0.45) inp.pPunch = true;

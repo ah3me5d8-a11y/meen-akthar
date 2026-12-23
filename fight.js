@@ -2,7 +2,7 @@
 (function () {
   "use strict";
 
-  var W = 400, H = 330, GROUND = 298, GRAV = 0.34;
+  var W = 400, H = 420, GROUND = 388, GRAV = 0.34;
 
   var ATTACKS = {
     punch:   { dur: 18, from: 4,  to: 9,  dmg: 6,  stun: 11, kb: 1.7, reach: 34, shake: 2 },
@@ -171,6 +171,9 @@
 
     f.x += f.vx * dt;
     f.x = Math.max(22, Math.min(W - 22, f.x));
+
+    // بيتلف ناحية الخصم أوتوماتيك
+    if (!f.attack && f.hitstun <= 0) f.facing = other.x >= f.x ? 1 : -1;
 
     // التقاء الأجسام
     var d = other.x - f.x;
@@ -430,7 +433,7 @@
 
     // قمر
     ctx.fillStyle = "rgba(255,255,255,0.07)";
-    ctx.beginPath(); ctx.arc(320, 58, 26, 0, 6.2832); ctx.fill();
+    ctx.beginPath(); ctx.arc(318, 74, 30, 0, 6.2832); ctx.fill();
 
     // عمارات
     ctx.fillStyle = "rgba(255,255,255,0.045)";
@@ -598,6 +601,7 @@
       if (options.mode === "two") { pad2.classList.remove("hidden"); bindPad(pad2, p2.input, true); }
       else { pad2.classList.add("hidden"); pad2.innerHTML = ""; }
 
+      window.__F = state;
       updatePips();
       updateHud();
       banner("الجولة ١");
@@ -610,6 +614,7 @@
       running = false;
       if (rafId) cancelAnimationFrame(rafId);
       rafId = 0;
+      window.__F = null;
       state = null;
     }
   };

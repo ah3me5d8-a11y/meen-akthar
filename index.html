@@ -12,7 +12,7 @@
 <link rel="manifest" href="manifest.webmanifest" />
 <link rel="apple-touch-icon" href="icon-192.png" />
 <link rel="icon" href="icon-192.png" />
-<link rel="stylesheet" href="styles.css?v=5" />
+<link rel="stylesheet" href="styles.css?v=6" />
 </head>
 <body>
 <div id="app">
@@ -38,6 +38,10 @@
         <li>النجمة ★ بتتشرج بالضرب، ولما تتملي ابعت الضربة الخاصة</li>
         <li>ضد الكمبيوتر أو اتنين على نفس الموبايل</li>
       </ul>
+      <div class="opponent-row" id="render-row">
+        <button class="pill active" data-render="3d">3D</button>
+        <button class="pill" data-render="2d">2D (أخف)</button>
+      </div>
     </div>
 
     <div class="panel" id="names-panel">
@@ -118,6 +122,7 @@
     <div class="pads hidden" id="pads-p2"></div>
     <div class="arena">
       <canvas id="arena" width="400" height="420"></canvas>
+      <canvas id="arena3d"></canvas>
       <div id="fight-banner" class="banner"></div>
     </div>
     <div class="pads" id="pads-p1"></div>
@@ -231,8 +236,10 @@ window.addEventListener("error", function (e) {
   d.textContent = (d.textContent ? d.textContent + " | " : "") + (e.message || "error");
 });
 </script>
-<script src="data.js?v=5"></script>
-<script src="fight.js?v=5"></script>
-<script src="app.js?v=5"></script>
+<script src="data.js?v=6"></script>
+<script src="fight.js?v=6"></script>
+<script src="three.min.js"></script>
+<script src="fight3d.js?v=6"></script>
+<script src="app.js?v=6"></script>
 </body>
 </html>

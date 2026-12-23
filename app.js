@@ -3,7 +3,7 @@
   "use strict";
 
   var KEY = "ma_v1";
-  var store = { names: null, customVote: [], customRace: [], mode: "fight", opponent: "ai", sel: { p1: null, p2: null } };
+  var store = { names: null, customVote: [], customRace: [], mode: "fight", opponent: "ai", render3d: true, sel: { p1: null, p2: null } };
 
   function load() {
     try {
@@ -16,6 +16,7 @@
           if (Array.isArray(s.customRace)) store.customRace = s.customRace.slice(0, 60);
           if (s.mode) store.mode = s.mode;
           if (s.opponent) store.opponent = s.opponent;
+          if (typeof s.render3d === "boolean") store.render3d = s.render3d;
         }
       }
     } catch (e) {}
@@ -25,7 +26,7 @@
     try {
       localStorage.setItem(KEY, JSON.stringify({
         names: store.names, customVote: store.customVote, customRace: store.customRace,
-        mode: store.mode, opponent: store.opponent
+        mode: store.mode, opponent: store.opponent, render3d: store.render3d
       }));
     } catch (e) {}
   }
@@ -35,7 +36,10 @@
   var current = "start";
 
   function go(name) {
-    if (current === "fight" && name !== "fight" && window.Fight) window.Fight.stop();
+    if (current === "fight" && name !== "fight") {
+      if (window.Fight) window.Fight.stop();
+      if (window.Fight3D) window.Fight3D.stop();
+    }
     screens.forEach(function (s) {
       var elx = $("screen-" + s);
       if (elx) elx.classList.toggle("active", s === name);
@@ -424,8 +428,12 @@
   function startFight() {
     if (sel.p1 === null || sel.p2 === null) return;
     var p1 = window.FIGHTERS[sel.p1], p2 = window.FIGHTERS[sel.p2];
+    var use3d = store.render3d && window.THREE && window.Fight3D;
+    document.getElementById("arena").classList.toggle("hidden", !!use3d);
+    document.getElementById("arena3d").classList.toggle("hidden", !use3d);
     go("fight");
-    window.Fight.start({
+    var engine = use3d ? window.Fight3D : window.Fight;
+    engine.start({
       p1: p1, p2: p2, mode: store.opponent === "two" ? "two" : "ai",
       onEnd: function (winner, w1, w2) { showFightResult(winner, w1, w2); }
     });
@@ -448,6 +456,13 @@
     score.textContent = "النتيجة: " + toAr(w1) + " — " + toAr(w2);
     card.appendChild(name); card.appendChild(sub); card.appendChild(score);
     go("fight-result");
+  }
+
+  function setRender(kind) {
+    store.render3d = kind === "3d";
+    save();
+    var btns = document.querySelectorAll("#render-row .pill");
+    for (var i = 0; i < btns.length; i++) btns[i].classList.toggle("active", btns[i].getAttribute("data-render") === kind);
   }
 
   /* ---------- التشغيل ---------- */
@@ -479,6 +494,12 @@
     for (var j = 0; j < opps.length; j++) {
       opps[j].addEventListener("click", function (e) { setOpponent(e.currentTarget.getAttribute("data-opp")); });
     }
+    var rbtns = document.querySelectorAll("#render-row .pill");
+    for (var q = 0; q < rbtns.length; q++) {
+      rbtns[q].addEventListener("click", function (e) { setRender(e.currentTarget.getAttribute("data-render")); });
+    }
+    setRender(store.render3d ? "3d" : "2d");
+
     $("fight-start").addEventListener("click", startFight);
     $("fight-rematch").addEventListener("click", startFight);
     $("fight-change").addEventListener("click", function () { renderFighterGrid(); go("select"); });
@@ -499,7 +520,10 @@
 
     // رجوع بنظام الأندرويد يقفل الصوت مش اللعبة
     document.addEventListener("visibilitychange", function () {
-      if (document.hidden && window.Fight) window.Fight.stop();
+      if (document.hidden) {
+        if (window.Fight) window.Fight.stop();
+        if (window.Fight3D) window.Fight3D.stop();
+      }
     });
 
     if ("serviceWorker" in navigator) {
